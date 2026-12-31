@@ -18,7 +18,6 @@ Your extension metadata, permissions, and deep links all live inside the `echoEx
 - `author(name, url)` - Your name/handle and an optional website or profile URL.
 - `repoUrl` - (Optional) Repository URL for your extension.
 - `license` - (Optional) SPDX license identifier (e.g. `GPL-3.0`).
-- `sharedPermissions { ... }` - (Optional) Opt into `storage()` or `credentials()` shared across multiple extensions bundled in the same package.
 
 Inside `extension("<id>") { ... }`:
 - `<id>` - Unique extension ID (no spaces or special characters). Must match `@Extension("<id>")` in Kotlin (verified automatically by `echoCheck`).
@@ -27,7 +26,7 @@ Inside `extension("<id>") { ... }`:
 - `icon` - (Optional) Icon file placed in `assets/` (e.g. `assets/icon.png`).
 - `tags(...)` - Search/category tags for your extension.
 - `adultContent(...)` - (Optional) 18+ content rating: `"no"` (default), `"maybe"`, or `"yes"`.
-- `permissions { ... }` - Host-enforced sandbox allowlist. Only declare what your extension actually uses (`http`, `webSocket`, `tcp`, `udp`, `webView`, `storage`, `credentials`, `extensions`).
+- `permissions { ... }` - Host-enforced sandbox allowlist. Only declare what your extension actually uses (`http`, `webSocket`, `tcp`, `udp`, `webView`, `extensions`, `files`, `nativeDriver`). `storage`, `packageStorage`, and `accounts` are always available automatically.
 - `links { ... }` - (Optional) `https(...)`, `http(...)`, and `custom(...)` deep-link rules handled via `links { resolve { ... } }`.
 
 ### 3. Implement the extension
@@ -38,11 +37,12 @@ Here's where the fun begins. Echo inspects the DSL blocks you wire up inside `ex
   - Check out [`ExampleExtension.kt`](src/commonMain/kotlin/ExampleExtension.kt) to see a complete working starter (flattened right under `src/commonMain/kotlin/`).
   - **Pro tip:** Hover over any DSL block or host service in your IDE to read its KDoc, and click on everything that is clickable to dive deep into the rabbit hole.
 - **What blocks & services are available?**
-  - **Host services & lifecycle** (`http`, `settings`, `storage`, `credentials`, `webView`, `messages`, `extensions`, `network`, `log`, `events`, `onStart`, `onSelected`, `onStop`) - [`EchoScope`](https://github.com/brahmkshatriya/echo/blob/compose/lib/src/commonMain/kotlin/dsl/CapabilityDsl.kt)
-  - **Feeds** (`home`, `library`, `search`, `feeds`) - [`FeedDslScopes.kt`](https://github.com/brahmkshatriya/echo/blob/compose/lib/src/commonMain/kotlin/dsl/FeedDslScopes.kt)
-  - **Music & Media** (`tracks`, `albums`, `artists`, `playlists`, `radio`) - [`MediaDslScopes.kt`](https://github.com/brahmkshatriya/echo/blob/compose/lib/src/commonMain/kotlin/dsl/MediaDslScopes.kt)
-  - **Lyrics & Tracker** (`lyrics`, `tracker`) - [`LyricsAndTrackerDslScopes.kt`](https://github.com/brahmkshatriya/echo/blob/compose/lib/src/commonMain/kotlin/dsl/LyricsAndTrackerDslScopes.kt)
-  - **Auth, Custom Actions & Deep Links** (`auth`, `actions`, `links`) - [`AuthDslScopes.kt`](https://github.com/brahmkshatriya/echo/blob/compose/lib/src/commonMain/kotlin/dsl/AuthDslScopes.kt) & [`ActionsAndLinksDslScopes.kt`](https://github.com/brahmkshatriya/echo/blob/compose/lib/src/commonMain/kotlin/dsl/ActionsAndLinksDslScopes.kt)
+  - Read the full **Echo Library Docs & Cookbook** at [brahmkshatriya.github.io/echo](https://brahmkshatriya.github.io/echo/).
+  - **Host services & lifecycle** (`http`, `settings`, `storage`, `storage.openDatabase`, `packageStorage`, `accounts`, `files`, `webView`, `driver`, `messages`, `extensions`, `network`, `log`, `events`, `workers`, `backgroundEvents`, `onStart`, `onSelected`, `onStop`) - [`EchoScope`](https://github.com/brahmkshatriya/echo/blob/main/lib/src/commonMain/kotlin/dsl/CapabilityDsl.kt)
+  - **Feeds** (`home`, `library`, `search`, `feeds`) - [`FeedDslScopes.kt`](https://github.com/brahmkshatriya/echo/blob/main/lib/src/commonMain/kotlin/dsl/FeedDslScopes.kt)
+  - **Music & Media** (`tracks`, `albums`, `artists`, `playlists`, `radio`, `images`) - [`MediaDslScopes.kt`](https://github.com/brahmkshatriya/echo/blob/main/lib/src/commonMain/kotlin/dsl/MediaDslScopes.kt)
+  - **Lyrics & Tracker** (`lyrics`, `tracker`) - [`LyricsAndTrackerDslScopes.kt`](https://github.com/brahmkshatriya/echo/blob/main/lib/src/commonMain/kotlin/dsl/LyricsAndTrackerDslScopes.kt)
+  - **Auth, Custom Actions, Deep Links, Custom UI, Player & CLI** (`auth`, `actions`, `links`, `ui`, `player`, `cli`) - [`AuthDslScopes.kt`](https://github.com/brahmkshatriya/echo/blob/main/lib/src/commonMain/kotlin/dsl/AuthDslScopes.kt), [`ActionsAndLinksDslScopes.kt`](https://github.com/brahmkshatriya/echo/blob/main/lib/src/commonMain/kotlin/dsl/ActionsAndLinksDslScopes.kt), [`DeclarativeUiDsl.kt`](https://github.com/brahmkshatriya/echo/blob/main/lib/src/commonMain/kotlin/dsl/DeclarativeUiDsl.kt), [`PlayerEngineDsl.kt`](https://github.com/brahmkshatriya/echo/blob/main/lib/src/commonMain/kotlin/dsl/PlayerEngineDsl.kt) & [`CliDslScopes.kt`](https://github.com/brahmkshatriya/echo/blob/main/lib/src/commonMain/kotlin/dsl/CliDslScopes.kt)
 - **Want a version-matched cheat sheet offline?**
   ```bash
   ./gradlew echoDocs
@@ -52,8 +52,8 @@ Here's where the fun begins. Echo inspects the DSL blocks you wire up inside `ex
 ### 4. Testing the extension
 There are two ways to test your extension:
 
-- **Local testing (Wasmtime):**
-  - Run the unit tests in [`ExampleExtensionTest.kt`](src/commonTest/kotlin/ExampleExtensionTest.kt) directly inside Wasmtime:
+- **Local testing (NanoWasm):**
+  - Run the unit tests in [`ExampleExtensionTest.kt`](src/commonTest/kotlin/ExampleExtensionTest.kt) directly inside NanoWasm:
     ```bash
     ./gradlew wasmWasiWasmtimeTest
     ```

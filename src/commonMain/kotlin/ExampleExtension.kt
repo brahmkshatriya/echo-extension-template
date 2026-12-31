@@ -1,12 +1,11 @@
 package dev.brahmkshatriya.echo.extension
 
 import dev.brahmkshatriya.echo.Extension
-import dev.brahmkshatriya.echo.dsl.EchoStorage
 import dev.brahmkshatriya.echo.dsl.extension
 import dev.brahmkshatriya.echo.models.ChoiceOption
 import dev.brahmkshatriya.echo.models.EchoError
+import dev.brahmkshatriya.echo.models.FeedItem
 import dev.brahmkshatriya.echo.models.QuickSearchItem
-import dev.brahmkshatriya.echo.models.StandardFeedItem
 import dev.brahmkshatriya.echo.models.Tab
 import dev.brahmkshatriya.echo.models.album
 import dev.brahmkshatriya.echo.models.artist
@@ -43,7 +42,7 @@ val example = extension {
         title = "Clear Cache",
         summary = "Remove cached extension data.",
     ) {
-        storage.delete(EchoStorage.StorageArea.Cache, "home.json")
+        storage.cache.delete("home.json")
         messages.show("Cache cleared")
     }
 
@@ -54,31 +53,7 @@ val example = extension {
     home {
         feed {
             tabs("discover" to "Discover", "playlists" to "Playlists")
-            page { tab, _ ->
-                val items = when (tab?.id) {
-                    "playlists" -> listOf(
-                        StandardFeedItem.Section(
-                            id = "featured-playlists",
-                            title = "Featured Playlists",
-                            items = listOf(SamplePlaylist),
-                        ),
-                    )
-
-                    else -> listOf(
-                        StandardFeedItem.TrackList(
-                            id = "trending",
-                            title = "Trending",
-                            tracks = listOf(SampleTrack),
-                        ),
-                        StandardFeedItem.Section(
-                            id = "albums",
-                            title = "Albums",
-                            items = listOf(SampleAlbum),
-                        ),
-                    )
-                }
-                items.toFeedPage()
-            }
+            page { tab, _ -> homeFeedItems(tab).toFeedPage() }
         }
     }
 
@@ -135,20 +110,7 @@ val example = extension {
             SampleArtist
         }
         feed { _ ->
-            page { _, _ ->
-                listOf(
-                    StandardFeedItem.TrackList(
-                        id = "top",
-                        title = "Top Tracks",
-                        tracks = listOf(SampleTrack),
-                    ),
-                    StandardFeedItem.Section(
-                        id = "albums",
-                        title = "Albums",
-                        items = listOf(SampleAlbum),
-                    ),
-                ).toFeedPage()
-            }
+            page { _, _ -> artistFeedItems().toFeedPage() }
         }
     }
 
@@ -165,18 +127,54 @@ val example = extension {
     }
 }
 
-fun searchResult(query: String, tab: Tab?): List<StandardFeedItem.Media> {
+private fun homeFeedItems(tab: Tab?): List<FeedItem> = when (tab?.id) {
+    "playlists" -> listOf(
+        FeedItem.Section(
+            id = "featured-playlists",
+            title = "Featured Playlists",
+            items = listOf(SamplePlaylist),
+        ),
+    )
+
+    else -> listOf(
+        FeedItem.TrackList(
+            id = "trending",
+            title = "Trending",
+            tracks = listOf(SampleTrack),
+        ),
+        FeedItem.Section(
+            id = "albums",
+            title = "Albums",
+            items = listOf(SampleAlbum),
+        ),
+    )
+}
+
+private fun artistFeedItems(): List<FeedItem> = listOf(
+    FeedItem.TrackList(
+        id = "top",
+        title = "Top Tracks",
+        tracks = listOf(SampleTrack),
+    ),
+    FeedItem.Section(
+        id = "albums",
+        title = "Albums",
+        items = listOf(SampleAlbum),
+    ),
+)
+
+fun searchResult(query: String, tab: Tab?): List<FeedItem.Media> {
     val matchesTrack = query.isEmpty() || SampleTrack.title.contains(query, ignoreCase = true)
     val matchesAlbum = query.isEmpty() || SampleAlbum.title.contains(query, ignoreCase = true)
     val matchesArtist = query.isEmpty() || SampleArtist.name.contains(query, ignoreCase = true)
     return when (tab?.id) {
-        "tracks" -> if (matchesTrack) listOf(StandardFeedItem.Media(SampleTrack)) else emptyList()
-        "albums" -> if (matchesAlbum) listOf(StandardFeedItem.Media(SampleAlbum)) else emptyList()
-        "artists" -> if (matchesArtist) listOf(StandardFeedItem.Media(SampleArtist)) else emptyList()
+        "tracks" -> if (matchesTrack) listOf(FeedItem.Media(SampleTrack)) else emptyList()
+        "albums" -> if (matchesAlbum) listOf(FeedItem.Media(SampleAlbum)) else emptyList()
+        "artists" -> if (matchesArtist) listOf(FeedItem.Media(SampleArtist)) else emptyList()
         else -> buildList {
-            if (matchesTrack) add(StandardFeedItem.Media(SampleTrack))
-            if (matchesAlbum) add(StandardFeedItem.Media(SampleAlbum))
-            if (matchesArtist) add(StandardFeedItem.Media(SampleArtist))
+            if (matchesTrack) add(FeedItem.Media(SampleTrack))
+            if (matchesAlbum) add(FeedItem.Media(SampleAlbum))
+            if (matchesArtist) add(FeedItem.Media(SampleArtist))
         }
     }
 }

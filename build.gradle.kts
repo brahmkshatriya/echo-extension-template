@@ -1,5 +1,5 @@
 plugins {
-    id("dev.brahmkshatriya.echo.wasm") version "1.0.0"
+    id("dev.brahmkshatriya.echo.wasm") version "1.1.1"
 }
 
 echoExtensionRepo {
@@ -10,11 +10,6 @@ echoExtensionRepo {
     author("Your Name", "https://github.com/your-username")
     repoUrl = "https://github.com/your-username/echo-extension-template"
     license = "GPL-3.0"
-
-    // sharedPermissions {
-    //     storage()
-    //     credentials()
-    // }
 
     extension("example") {
         name = "Example"
@@ -30,9 +25,8 @@ echoExtensionRepo {
             // tcp("192.168.1.50:6600")
             // udp("239.255.255.250:1900")
             // webView("example.com", "*.example.com")
-            storage()
-            // credentials()
             // extensions()
+            // files()
         }
 
         // links {

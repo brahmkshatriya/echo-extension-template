@@ -1,7 +1,7 @@
 package dev.brahmkshatriya.echo.extension
 
 import dev.brahmkshatriya.echo.models.Capability
-import dev.brahmkshatriya.echo.models.StandardFeedItem
+import dev.brahmkshatriya.echo.models.FeedItem
 import dev.brahmkshatriya.echo.models.StreamMedia
 import dev.brahmkshatriya.echo.models.Tab
 import dev.brahmkshatriya.echo.models.track
@@ -20,9 +20,7 @@ class ExampleExtensionTest {
         packageId = "dev.brahmkshatriya.echo.extension.example"
         name = "Example"
         version = "1.0.0"
-        permissions {
-            storage()
-        }
+        permissions {}
     }
 
     @Test
@@ -36,7 +34,7 @@ class ExampleExtensionTest {
             assertEquals(listOf("discover", "playlists"), tabs.map { it.id })
 
             val homePage = extension.homePage(tab = Tab("discover", "Discover"))
-            val firstList = assertIs<StandardFeedItem.TrackList>(homePage.items.first())
+            val firstList = assertIs<FeedItem.TrackList>(homePage.items.first())
             assertEquals("track-1", firstList.tracks.single().id)
 
             val searchPage = extension.searchResults("Example", tab = Tab("tracks", "Tracks"))
