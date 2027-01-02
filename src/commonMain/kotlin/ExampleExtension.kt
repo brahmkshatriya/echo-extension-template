@@ -6,12 +6,14 @@ import dev.brahmkshatriya.echo.models.ChoiceOption
 import dev.brahmkshatriya.echo.models.EchoError
 import dev.brahmkshatriya.echo.models.FeedItem
 import dev.brahmkshatriya.echo.models.QuickSearchItem
+import dev.brahmkshatriya.echo.models.SectionLayout
 import dev.brahmkshatriya.echo.models.Tab
 import dev.brahmkshatriya.echo.models.album
 import dev.brahmkshatriya.echo.models.artist
 import dev.brahmkshatriya.echo.models.asException
 import dev.brahmkshatriya.echo.models.playlist
 import dev.brahmkshatriya.echo.models.toFeedPage
+import dev.brahmkshatriya.echo.models.toSection
 import dev.brahmkshatriya.echo.models.toStreamMedia
 import dev.brahmkshatriya.echo.models.track
 
@@ -129,37 +131,35 @@ val example = extension {
 
 private fun homeFeedItems(tab: Tab?): List<FeedItem> = when (tab?.id) {
     "playlists" -> listOf(
-        FeedItem.Section(
+        listOf(SamplePlaylist).toSection(
             id = "featured-playlists",
             title = "Featured Playlists",
-            items = listOf(SamplePlaylist),
         ),
     )
 
     else -> listOf(
-        FeedItem.TrackList(
+        listOf(SampleTrack).toSection(
             id = "trending",
             title = "Trending",
-            tracks = listOf(SampleTrack),
+            layout = SectionLayout.Vertical,
         ),
-        FeedItem.Section(
+        listOf(SampleAlbum).toSection(
             id = "albums",
             title = "Albums",
-            items = listOf(SampleAlbum),
         ),
     )
 }
 
 private fun artistFeedItems(): List<FeedItem> = listOf(
-    FeedItem.TrackList(
+    listOf(SampleTrack).toSection(
         id = "top",
         title = "Top Tracks",
-        tracks = listOf(SampleTrack),
+        layout = SectionLayout.Vertical,
+        numbered = true,
     ),
-    FeedItem.Section(
+    listOf(SampleAlbum).toSection(
         id = "albums",
         title = "Albums",
-        items = listOf(SampleAlbum),
     ),
 )
 

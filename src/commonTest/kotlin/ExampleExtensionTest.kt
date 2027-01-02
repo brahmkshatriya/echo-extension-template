@@ -4,6 +4,7 @@ import dev.brahmkshatriya.echo.models.Capability
 import dev.brahmkshatriya.echo.models.FeedItem
 import dev.brahmkshatriya.echo.models.StreamMedia
 import dev.brahmkshatriya.echo.models.Tab
+import dev.brahmkshatriya.echo.models.mediaItems
 import dev.brahmkshatriya.echo.models.track
 import dev.brahmkshatriya.echo.testing.EchoTestConfig
 import dev.brahmkshatriya.echo.testing.test
@@ -34,8 +35,8 @@ class ExampleExtensionTest {
             assertEquals(listOf("discover", "playlists"), tabs.map { it.id })
 
             val homePage = extension.homePage(tab = Tab("discover", "Discover"))
-            val firstList = assertIs<FeedItem.TrackList>(homePage.items.first())
-            assertEquals("track-1", firstList.tracks.single().id)
+            val firstSection = assertIs<FeedItem.Section>(homePage.items.first())
+            assertEquals("track-1", firstSection.mediaItems().single().id)
 
             val searchPage = extension.searchResults("Example", tab = Tab("tracks", "Tracks"))
             assertEquals(1, searchPage.items.size)

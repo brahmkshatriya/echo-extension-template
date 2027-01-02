@@ -1,5 +1,5 @@
 plugins {
-    id("dev.brahmkshatriya.echo.wasm") version "1.1.1"
+    id("dev.brahmkshatriya.echo.wasm") version "1.2.0"
 }
 
 echoExtensionRepo {
